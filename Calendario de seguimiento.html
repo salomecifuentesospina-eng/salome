@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Seguimiento Semanal - Bono Imparable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FF6B9D 0%, #C44569 50%, #FFC758 100%);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 5px dashed #FF6B9D;
+            padding-bottom: 30px;
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.08) 0%, rgba(255, 199, 88, 0.08) 100%);
+            border-radius: 20px;
+            padding: 30px 20px 30px 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: #FF6B9D;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #FFC758;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .week-btn {
+            padding: 10px 20px;
+            border: 2px solid #FF6B9D;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: #FF6B9D;
+        }
+
+        .week-btn.active {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFC758 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .week-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .goals-section {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFF0F5 100%);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+            border: 3px dashed #FF6B9D;
+        }
+
+        .goals-title {
+            font-size: 1.6em;
+            color: #FF6B9D;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .goal-input-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .goal-input-group input {
+            padding: 12px;
+            border: 2px solid #FF6B9D;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+        }
+
+        .goal-input-group button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFC758 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .goal-input-group button:hover {
+            transform: scale(1.05);
+        }
+
+        .goals-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .goal-badge {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #FF6B9D;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .goal-badge button {
+            background: #FF6B9D;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .goal-badge button:hover {
+            background: #E84860;
+        }
+
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .day-card {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFF0F5 100%);
+            border-radius: 20px;
+            padding: 20px;
+            border: 3px solid #FF6B9D;
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.2);
+            transition: all 0.3s;
+        }
+
+        .day-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .day-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #FF6B9D;
+            padding-bottom: 10px;
+        }
+
+        .day-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #FF6B9D;
+        }
+
+        .day-date {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .day-emoji {
+            font-size: 2em;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .behavior-tracker {
+            margin: 15px 0;
+        }
+
+        .behavior-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .behavior-item:hover {
+            background: #fff5f7;
+            transform: translateX(5px);
+        }
+
+        .behavior-item input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #FF6B9D;
+        }
+
+        .behavior-item label {
+            flex-grow: 1;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .behavior-item input:checked + label {
+            color: #FF6B9D;
+            text-decoration: line-through;
+        }
+
+        .reflection-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #FF6B9D;
+            border-radius: 10px;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            font-size: 0.9em;
+            resize: vertical;
+            min-height: 60px;
+            margin-top: 10px;
+            background: white;
+        }
+
+        .reflection-input::placeholder {
+            color: #ccc;
+        }
+
+        .mood-selector {
+            display: flex;
+            justify-content: space-around;
+            margin: 12px 0;
+            gap: 5px;
+        }
+
+        .mood-emoji {
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .mood-emoji:hover {
+            transform: scale(1.3);
+        }
+
+        .mood-emoji.selected {
+            background: #FF6B9D;
+            border-radius: 50%;
+            transform: scale(1.4);
+        }
+
+        .weekly-stats {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFF0F5 100%);
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            border: 3px dashed #FFC758;
+        }
+
+        .stats-title {
+            font-size: 1.6em;
+            color: #FF6B9D;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #FF6B9D;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.1);
+        }
+
+        .stat-label {
+            color: #FF6B9D;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #FFC758;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFC758 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #FF6B9D;
+            border: 2px solid #FF6B9D;
+        }
+
+        .btn-secondary:hover {
+            background: #FF6B9D;
+            color: white;
+        }
+
+        .motivational-quote {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFF0F5 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            font-style: italic;
+            color: #FF6B9D;
+            font-size: 1.15em;
+            font-weight: bold;
+            border: 2px solid #FF6B9D;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #FF6B9D 0%, #FFC758 100%);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .weekly-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+
+            .btn {
+                display: none;
+            }
+
+            .week-selector {
+                display: none;
+            }
+
+            .behavior-item input:checked + label::after {
+                content: " ✓";
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 CALENDARIO DE SEGUIMIENTO 📅</h1>
+            <p>Trackea tu progreso semanal de estudio y conductas positivas</p>
+        </div>
+
+        <!-- SELECTOR DE SEMANA -->
+        <div style="text-align: center;">
+            <p style="margin-bottom: 10px; color: #666; font-weight: bold;">Selecciona la semana:</p>
+            <div class="week-selector">
+                <button class="week-btn active" onclick="loadWeek(0)">Esta Semana</button>
+                <button class="week-btn" onclick="loadWeek(1)">Próxima Semana</button>
+                <button class="week-btn" onclick="loadWeek(-1)">Semana Pasada</button>
+            </div>
+        </div>
+
+        <!-- METAS SEMANALES -->
+        <div class="goals-section">
+            <div class="goals-title">🎯 Mis metas para esta semana</div>
+            <p style="margin-bottom: 15px; color: #666; font-size: 0.95em;">Escribe tus metas personales y da clic en agregar</p>
+            <div class="goal-input-group">
+                <input type="text" id="goalInput" placeholder="Ej: Estudiar matemáticas 30 min diarios, Hacer la tarea sin ayuda...">
+                <button onclick="addGoal()">+ Agregar</button>
+            </div>
+            <div class="goals-list" id="goalsList"></div>
+        </div>
+
+        <!-- SEMANA -->
+        <div class="weekly-grid" id="weeklyGrid">
+            <!-- Se genera dinámicamente -->
+        </div>
+
+        <!-- ESTADÍSTICAS -->
+        <div class="weekly-stats">
+            <div class="stats-title">📊 Resumen de tu semana</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Días completados</div>
+                    <div class="stat-value" id="daysCompleted">0/7</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Conductas logradas</div>
+                    <div class="stat-value" id="behaviorsCompleted">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Progreso</div>
+                    <div class="stat-value" id="progressPercent">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOTIVACIÓN -->
+        <div class="motivational-quote">
+            "Cada día que completas tu seguimiento te acerca a tus metas. ¡Eres imparable! 🌟"
+        </div>
+
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="saveWeek()">💾 Guardar progreso</button>
+            <button class="btn btn-secondary" onclick="resetWeek()">🔄 Limpiar semana</button>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir</button>
+        </div>
+    </div>
+
+    <script>
+        const behaviors = [
+            { emoji: '📚', label: 'Estudié 30 min' },
+            { emoji: '✅', label: 'Hice tareas' },
+            { emoji: '⭐', label: 'Buena conducta' },
+            { emoji: '💪', label: 'Ejercicio' },
+            { emoji: '😴', label: 'Dormí bien' },
+            { emoji: '🙏', label: 'Ayudé en casa' }
+        ];
+
+        const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const dayEmojis = ['📖', '🎓', '💻', '📝', '🧠', '🎉', '🌈'];
+
+        let goals = [];
+        let currentWeekOffset = 0;
+
+        // Inicializar
+        loadWeek(0);
+        loadGoals();
+
+        function getWeekDates(offset) {
+            const today = new Date();
+            const dayOfWeek = today.getDay() || 7;
+            const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+            const monday = new Date(today.setDate(diff));
+            monday.setDate(monday.getDate() + offset * 7);
+
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(monday);
+                date.setDate(date.getDate() + i);
+                dates.push(new Date(date));
+            }
+            return dates;
+        }
+
+        function loadWeek(offset) {
+            currentWeekOffset = offset;
+            const dates = getWeekDates(offset);
+            const weeklyGrid = document.getElementById('weeklyGrid');
+            weeklyGrid.innerHTML = '';
+
+            dates.forEach((date, index) => {
+                const dateStr = date.toISOString().split('T')[0];
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.innerHTML = `
+                    <div class="day-header">
+                        <div class="day-name">${dayNames[index]}</div>
+                        <div class="day-date">${date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}</div>
+                        <div class="day-emoji">${dayEmojis[index]}</div>
+                    </div>
+                    <div class="mood-selector">
+                        <span class="mood-emoji" data-mood="😔" onclick="setMood(this, '${dateStr}')">😔</span>
+                        <span class="mood-emoji" data-mood="😐" onclick="setMood(this, '${dateStr}')">😐</span>
+                        <span class="mood-emoji" data-mood="😊" onclick="setMood(this, '${dateStr}')">😊</span>
+                        <span class="mood-emoji" data-mood="🤩" onclick="setMood(this, '${dateStr}')">🤩</span>
+                    </div>
+                    <div class="behavior-tracker">
+                        ${behaviors.map((behavior, idx) => `
+                            <div class="behavior-item">
+                                <input type="checkbox" id="behavior_${dateStr}_${idx}" data-date="${dateStr}" onchange="updateStats()">
+                                <label for="behavior_${dateStr}_${idx}">${behavior.emoji} ${behavior.label}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <textarea class="reflection-input" data-date="${dateStr}" placeholder="Mi reflexión de hoy..."></textarea>
+                `;
+                weeklyGrid.appendChild(dayCard);
+
+                // Cargar datos guardados
+                loadDayData(dateStr);
+            });
+        }
+
+        function loadDayData(dateStr) {
+            const data = JSON.parse(localStorage.getItem(`day_${dateStr}`)) || {};
+            
+            if (data.mood) {
+                document.querySelectorAll(`.mood-emoji[data-mood="${data.mood}"]`).forEach(el => {
+                    if (el.closest('.day-card').querySelector('[data-date="' + dateStr + '"]')) {
+                        el.classList.add('selected');
+                    }
+                });
+            }
+
+            document.querySelectorAll(`input[data-date="${dateStr}"]`).forEach((checkbox, idx) => {
+                if (data.behaviors && data.behaviors[idx]) {
+                    checkbox.checked = true;
+                }
+            });
+
+            const textarea = document.querySelector(`textarea[data-date="${dateStr}"]`);
+            if (textarea && data.reflection) {
+                textarea.value = data.reflection;
+            }
+        }
+
+        function setMood(element, dateStr) {
+            element.parentElement.querySelectorAll('.mood-emoji').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            saveDayData(dateStr);
+        }
+
+        function saveDayData(dateStr) {
+            const dayCard = document.querySelector(`textarea[data-date="${dateStr}"]`).closest('.day-card');
+            const mood = dayCard.querySelector('.mood-emoji.selected')?.dataset.mood;
+            const behaviors = Array.from(dayCard.querySelectorAll('input[type="checkbox"]')).map(cb => cb.checked);
+            const reflection = dayCard.querySelector(`textarea[data-date="${dateStr}"]`).value;
+
+            const data = { mood, behaviors, reflection };
+            localStorage.setItem(`day_${dateStr}`, JSON.stringify(data));
+            updateStats();
+        }
+
+        function updateStats() {
+            const dates = getWeekDates(currentWeekOffset);
+            let completedDays = 0;
+            let totalBehaviors = 0;
+
+            dates.forEach(date => {
+                const dateStr = date.toISOString().split('T')[0];
+                const checkboxes = document.querySelectorAll(`input[data-date="${dateStr}"]:checked`);
+                totalBehaviors += checkboxes.length;
+
+                const dayData = JSON.parse(localStorage.getItem(`day_${dateStr}`)) || {};
+                if (dayData.reflection || (dayData.behaviors && dayData.behaviors.some(b => b))) {
+                    completedDays++;
+                }
+            });
+
+            const totalPossible = 7 * behaviors.length;
+            const percentage = Math.round((totalBehaviors / totalPossible) * 100);
+
+            document.getElementById('daysCompleted').textContent = `${completedDays}/7`;
+            document.getElementById('behaviorsCompleted').textContent = totalBehaviors;
+            document.getElementById('progressPercent').textContent = `${percentage}%`;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${percentage}%`;
+        }
+
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            if (input.value.trim()) {
+                goals.push(input.value.trim());
+                input.value = '';
+                saveGoals();
+                renderGoals();
+            }
+        }
+
+        function removeGoal(index) {
+            goals.splice(index, 1);
+            saveGoals();
+            renderGoals();
+        }
+
+        function renderGoals() {
+            const goalsList = document.getElementById('goalsList');
+            goalsList.innerHTML = goals.map((goal, idx) => `
+                <div class="goal-badge">
+                    <span>🎯 ${goal}</span>
+                    <button onclick="removeGoal(${idx})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function saveGoals() {
+            localStorage.setItem('weeklyGoals', JSON.stringify(goals));
+        }
+
+        function loadGoals() {
+            goals = JSON.parse(localStorage.getItem('weeklyGoals')) || [];
+            renderGoals();
+        }
+
+        function saveWeek() {
+            const dates = getWeekDates(currentWeekOffset);
+            dates.forEach(date => {
+                const dateStr = date.toISOString().split('T')[0];
+                saveDayData(dateStr);
+            });
+            alert('✅ ¡Tu semana ha sido guardada exitosamente! Sigue adelante 💪');
+        }
+
+        function resetWeek() {
+            if (confirm('¿Estás seguro de que quieres limpiar toda la semana?')) {
+                const dates = getWeekDates(currentWeekOffset);
+                dates.forEach(date => {
+                    const dateStr = date.toISOString().split('T')[0];
+                    localStorage.removeItem(`day_${dateStr}`);
+                });
+                loadWeek(currentWeekOffset);
+                updateStats();
+                alert('🔄 Semana limpiada');
+            }
+        }
+
+        // Actualizar al cambiar de entrada
+        document.addEventListener('change', (e) => {
+            if (e.target.dataset.date) {
+                saveDayData(e.target.dataset.date);
+            }
+        });
+
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('reflection-input')) {
+                saveDayData(e.target.dataset.date);
+            }
+        });
+
+        updateStats();
+    </script>
+</body>
+</html>
